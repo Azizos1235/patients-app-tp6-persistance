@@ -1,9 +1,14 @@
 package com.example.patients.di
 
+import android.content.Context
+import com.example.patients.data.local.UserPreferencesRepository
+import com.example.patients.data.local.dataStore
+import com.example.patients.data.local.profilDataStore
 import com.example.patients.data.remote.ConsultationApi
 import com.example.patients.data.remote.PatientApi
 import com.example.patients.data.repository.ConsultationRepository
 import com.example.patients.data.repository.PatientRepository
+import com.example.patients.data.repository.ProfilRepository
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -12,9 +17,10 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 
-private const val BASE_URL = "http://10.193.83.2:5000/api/"
+private const val BASE_URL = "http://10.32.81.2:5000/api/"
 
-class AppContainer {
+class AppContainer(private val context: Context) {
+
     private val json = Json { ignoreUnknownKeys = true }
 
     private val okHttpClient = OkHttpClient.Builder()
@@ -35,4 +41,12 @@ class AppContainer {
 
     val patientRepository = PatientRepository(patientApi, json)
     val consultationRepository = ConsultationRepository(consultationApi, json)
+
+    val userPreferencesRepository by lazy {
+        UserPreferencesRepository(context.dataStore)
+    }
+
+    val profilRepository by lazy {
+        ProfilRepository(context.profilDataStore)
+    }
 }

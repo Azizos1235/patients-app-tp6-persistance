@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.example.patients.ui.ParametresScreen
 import com.example.patients.ui.consultations.ConsultationsScreen
 import com.example.patients.ui.patients.PatientsScreen
 import com.example.patients.ui.theme.PatientsTheme
@@ -20,7 +21,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PatientsTheme {
-                PatientsApp()
+                ParametresScreen()
             }
         }
     }
