@@ -1,10 +1,16 @@
 package com.example.patients.data.repository
 
+import com.example.patients.data.local.PatientDao
+import com.example.patients.data.local.UserPreferencesRepository
+import com.example.patients.data.local.toEntity
+import com.example.patients.data.local.toPatient
 import com.example.patients.data.model.ApiError
 import com.example.patients.data.model.Patient
 import com.example.patients.data.model.PatientRequest
 import com.example.patients.data.remote.PatientApi
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
@@ -12,11 +18,19 @@ import java.io.IOException
 
 class PatientRepository(
     private val api: PatientApi,
+    private val dao: PatientDao,
+    private val prefs: UserPreferencesRepository,
     private val json: Json
 ) {
 
-    suspend fun getPatients(statut: String? = null): Result<List<Patient>> =
-        safeCall { api.getPatients(statut) }
+    fun observePatients(): Flow<List<Patient>> =
+        dao.observerTous().map { entities -> entities.map { it.toPatient() } }
+
+    suspend fun refresh(): Result<Unit> = safeCall {
+        val remotePatients = api.getPatients(null)
+        dao.remplacerTout(remotePatients.map { it.toEntity() })
+        prefs.setDerniereSynchro(System.currentTimeMillis())
+    }
 
     suspend fun createPatient(request: PatientRequest): Result<Patient> =
         safeCall { api.createPatient(request) }

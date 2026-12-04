@@ -1,6 +1,8 @@
 package com.example.patients.di
 
 import android.content.Context
+import androidx.room.Room
+import com.example.patients.data.local.AppDatabase
 import com.example.patients.data.local.UserPreferencesRepository
 import com.example.patients.data.local.dataStore
 import com.example.patients.data.local.profilDataStore
@@ -39,8 +41,9 @@ class AppContainer(private val context: Context) {
     private val patientApi: PatientApi = retrofit.create(PatientApi::class.java)
     private val consultationApi: ConsultationApi = retrofit.create(ConsultationApi::class.java)
 
-    val patientRepository = PatientRepository(patientApi, json)
-    val consultationRepository = ConsultationRepository(consultationApi, json)
+    val database: AppDatabase by lazy {
+        Room.databaseBuilder(context, AppDatabase::class.java, "patients.db").build()
+    }
 
     val userPreferencesRepository by lazy {
         UserPreferencesRepository(context.dataStore)
@@ -49,4 +52,9 @@ class AppContainer(private val context: Context) {
     val profilRepository by lazy {
         ProfilRepository(context.profilDataStore)
     }
+
+    val patientRepository = PatientRepository(patientApi, database.patientDao(), userPreferencesRepository, json)
+    val consultationRepository = ConsultationRepository(consultationApi, json)
 }
+
+typealias DefaultAppContainer = AppContainer
